@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b98a5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ricochet">
+<meta property="og:title" content="Ricochet Rumble">
+<meta property="og:description" content="Doodle tank battles with bouncing shots. Tap the link to join my room!">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Ricochet Rumble</title>
+<style>
+:root{--ink:#2a2a35;--paper:#fdfaf1;--line:#cfe0f5;--red:#e5484d;--blue:#3b6fd8;--green:#2f9e5b;--wood:#b98a5e;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--wood);color:var(--ink);font-family:"Comic Sans MS","Comic Neue","Chalkboard SE","Marker Felt",ui-rounded,system-ui,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:none}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#probe{position:fixed;top:var(--sat);bottom:var(--sab);left:var(--sal);right:var(--sar);pointer-events:none;visibility:hidden}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(10px + var(--sat)) calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));
+  background:rgba(120,85,50,.35);z-index:10;overflow:auto;touch-action:pan-y}
+.scr.on{display:flex}
+.card{background:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;
+  border:3px solid var(--ink);border-radius:18px 14px 20px 12px;box-shadow:6px 7px 0 rgba(0,0,0,.25);padding:16px 18px;max-width:560px;width:100%;margin:auto;position:relative}
+.card.wide{max-width:760px}
+h1{margin:0;font-size:clamp(30px,7vw,54px);line-height:1;letter-spacing:1px;text-align:center;color:var(--red);text-shadow:3px 3px 0 var(--ink);-webkit-text-stroke:1.5px var(--ink);transform:rotate(-2deg)}
+h1 span{color:var(--blue)}
+h2{margin:4px 0 10px;font-size:24px;text-align:center}
+.sub{text-align:center;margin:6px 0 12px;font-size:15px;opacity:.8}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.btn{font:inherit;font-size:19px;font-weight:bold;border:3px solid var(--ink);border-radius:14px 10px 14px 10px;padding:11px 16px;background:#fff;color:var(--ink);cursor:pointer;
+  box-shadow:3px 4px 0 var(--ink);min-height:50px;touch-action:manipulation}
+.btn:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.big{font-size:23px;padding:13px 20px;width:100%}
+.btn.red{background:#ff8a80}.btn.blue{background:#9ec5ff}.btn.green{background:#9be3b0}.btn.yellow{background:#ffe680}.btn.small{font-size:15px;min-height:38px;padding:6px 10px}
+.btn[disabled]{opacity:.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text]{font:inherit;font-size:20px;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;width:100%;background:#fff;color:var(--ink);text-align:center;user-select:text;-webkit-user-select:text}
+input.code{text-transform:uppercase;letter-spacing:8px;font-size:28px;font-weight:bold}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);cursor:pointer}
+.sw.sel{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--ink)}
+.lbl{font-size:14px;font-weight:bold;opacity:.75;margin:10px 0 4px;text-align:center}
+.seg{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{flex:1;font:inherit;font-size:16px;font-weight:bold;border:0;background:transparent;padding:9px 8px;cursor:pointer;color:var(--ink);min-height:44px}
+.seg button.on{background:#ffe680}
+.seg button+button{border-left:2px solid var(--ink)}
+.bigcode{font-size:54px;font-weight:bold;letter-spacing:10px;text-align:center;color:var(--blue);text-shadow:2px 2px 0 var(--ink);margin:2px 0}
+.plist{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pl{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:18px}
+.pl .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
+.pl .tag{margin-left:auto;font-size:13px;opacity:.7}
+.x{position:absolute;top:8px;right:10px;font-size:22px;border:0;background:none;cursor:pointer;color:var(--ink);font-weight:bold}
+.note{font-size:14px;opacity:.75;text-align:center;margin:6px 0}
+.toast{position:fixed;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:12px;font-size:16px;z-index:50;display:none;max-width:90vw;text-align:center}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none}
+#hud.on{display:block}
+#hud .hb{pointer-events:auto;position:absolute;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:rgba(255,255,255,.85);font-size:20px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);font-family:inherit}
+#pauseB{top:calc(6px + var(--sat));right:calc(8px + var(--sar))}
+#mineB{width:64px!important;height:64px!important;right:calc(18px + var(--sar));bottom:calc(18px + var(--sab));font-size:13px!important;background:rgba(255,230,128,.85)!important;flex-direction:column;line-height:1}
+#mineB i{font-style:normal;font-size:26px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:56vh;overflow:auto;padding:2px}
+.bk{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px;text-align:center;font-size:13px}
+.bk canvas{display:block;margin:0 auto}
+.bk b{font-size:16px;display:block}
+.res{width:100%;border-collapse:collapse;font-size:16px;margin:6px 0}
+.res td,.res th{border-bottom:2px dashed #c9c2b0;padding:5px 4px;text-align:center}
+.res td:first-child,.res th:first-child{text-align:left}
+.icons{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.icons span{display:inline-flex;align-items:center;gap:2px;font-size:14px;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:1px 5px}
+.icons canvas{width:22px;height:22px}
+.help p{margin:6px 0;font-size:16px}
+.help b{color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;font-size:17px;justify-content:center;margin:6px 0}
+.chk input{width:24px;height:24px}
+@media (max-height:500px){.card{padding:10px 14px}h1{font-size:34px}.btn.big{font-size:20px;padding:9px 14px;min-height:44px}.bigcode{font-size:40px}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="probe"></div>
+
+<div id="hud">
+  <button class="hb" id="pauseB" aria-label="Menu">II</button>
+  <button class="hb" id="mineB" aria-label="Drop mine"><i>&#x1F4A3;</i>MINE</button>
+</div>
+
+<!-- HOME -->
+<div class="scr" id="sHome"><div class="card">
+  <h1>RICOCHET <span>RUMBLE</span></h1>
+  <div class="sub">Doodle tank battles. Bullets bounce. Watch your back!</div>
+  <div id="joinBanner" class="row" style="display:none"><button class="btn big green" id="bJoinLink">Join room ????</button></div>
+  <div class="lbl">Your name</div>
+  <input type="text" id="name" maxlength="12" placeholder="Name" autocomplete="off">
+  <div class="row" id="swatches"></div>
+  <div class="grid2" style="margin-top:10px">
+    <button class="btn big red" id="bSolo">Play Solo</button>
+    <button class="btn big blue" id="bFriends">Play with Friends</button>
+  </div>
+  <div class="row">
+    <button class="btn small" id="bHow">How to play</button>
+    <button class="btn small" id="bBook">Tank Book</button>
+    <button class="btn small" id="bSet">Settings</button>
+  </div>
+  <div class="note" id="bestNote"></div>
+</div></div>
+
+<!-- SOLO SETUP -->
+<div class="scr" id="sSolo"><div class="card">
+  <button class="x" data-back>&#x2715;</button>
+  <h2>Solo campaign</h2>
+  <div class="lbl">Start at stage</div><div class="row" id="soloStages"></div>
+  <div class="lbl">Difficulty</div>
+  <div class="seg" id="soloDiff"><button data-v="0">Kid (easy)</button><button data-v="1">Normal</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn big red" id="bSoloGo">Roll out!</button></div>
+</div></div>
+
+<!-- FRIENDS -->
+<div class="scr" id="sFriends"><div class="card">
+  <button class="x" data-back>&#x2715;</button>
+  <h2>Play with friends</h2>
+  <button class="btn big blue" id="bCreate">Make a room</button>
+  <div class="lbl" style="margin-top:14px">or join with a code</div>
+  <div class="row" style="flex-wrap:nowrap"><input type="text" id="codeIn" class="code" maxlength="4" placeholder="ABCD" autocomplete="off"><button class="btn green" id="bJoin">Join</button></div>
+  <div class="note">Make a room, then tap <b>Invite</b> to text the link to your buddies.</div>
+</div></div>
+
+<!-- LOBBY -->
+<div class="scr" id="sLobby"><div class="card">
+  <button class="x" id="bLeave">&#x2715;</button>
+  <div class="note" style="margin:0">Room code</div>
+  <div class="bigcode" id="lCode">----</div>
+  <div class="row"><button class="btn green" id="bInvite">&#x1F4E8; Invite</button><button class="btn" id="bCopy">Copy link</button></div>
+  <div class="plist" id="lPlayers"></div>
+  <div id="hostCfg">
+    <div class="lbl">Game</div>
+    <div class="seg" id="cMode"><button data-v="campaign">Team up vs tanks</button><button data-v="versus">Battle each other</button></div>
+    <div id="cfgCamp">
+      <div class="lbl">Start at stage</div><div class="row" id="lobStages"></div>
+      <div class="lbl">Difficulty</div>
+      <div class="seg" id="cDiff"><button data-v="0">Kid (easy)</button><button data-v="1">Normal</button></div>
+    </div>
+    <div id="cfgVs" style="display:none">
+      <div class="lbl">Bots</div>
+      <div class="seg" id="cBots"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
+      <div class="lbl">Wins needed</div>
+      <div class="seg" id="cWin"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div>
+      <label class="chk"><input type="checkbox" id="cTeams"> Two teams</label>
+    </div>
+    <label class="chk"><input type="checkbox" id="cFF"> Friendly fire (teammates can hit each other)</label>
+    <div class="row"><button class="btn big red" id="bStart">Start!</button></div>
+  </div>
+  <div id="guestNote" class="note" style="font-size:17px">Waiting for the host to start...</div>
+  <div class="note" id="lCfgNote"></div>
+</div></div>
+
+<!-- PAUSE -->
+<div class="scr" id="sPause"><div class="card">
+  <h2>Paused</h2>
+  <div class="note" id="pNote"></div>
+  <div class="row"><button class="btn big green" id="bResume">Keep playing</button></div>
+  <div class="row">
+    <button class="btn" id="bSnd">Sound: on</button><button class="btn" id="bMus">Music: on</button><button class="btn" id="bGuide">Aim line: on</button>
+  </div>
+  <div class="row"><button class="btn" id="bInvite2">&#x1F4E8; Invite</button><button class="btn small" id="bHow2">How to play</button></div>
+  <div class="row"><button class="btn red" id="bQuit">Quit game</button></div>
+</div></div>
+
+<!-- RESULTS -->
+<div class="scr" id="sResults"><div class="card wide">
+  <h2 id="rTitle">Game over</h2>
+  <div class="sub" id="rSub"></div>
+  <div id="rBody"></div>
+  <div class="row"><button class="btn big green" id="bAgain">Play again</button></div>
+  <div class="row"><button class="btn" id="bHome">Main menu</button></div>
+</div></div>
+
+<!-- HOW -->
+<div class="scr" id="sHow"><div class="card help">
+  <button class="x" data-back>&#x2715;</button>
+  <h2>How to play</h2>
+  <p><b>Phone:</b> left thumb anywhere on the left side = drive. Right thumb: <b>tap</b> where you want to shoot, or <b>drag</b> to aim (the dotted line shows the bounce) and let go to fire. Yellow button = mine.</p>
+  <p><b>Computer:</b> WASD or arrows drive, mouse aims, click shoots, Space or right-click drops a mine. Gamepads work too.</p>
+  <p><b>Bullets bounce off walls</b> once (some enemy shots bounce more). Bounce shots around corners. Shoot an incoming bullet to cancel it. Your own bullets can hit you!</p>
+  <p><b>Mines</b> blow up after 10 seconds, or when an enemy rolls near. They smash cardboard boxes too. Get away fast!</p>
+  <p><b>Pits</b> stop tanks but bullets fly right over.</p>
+  <p>Clear every enemy tank to win a stage. You get an extra life every 5 stages. Big Boss shows up every 10th.</p>
+</div></div>
+
+<!-- BOOK -->
+<div class="scr" id="sBook"><div class="card wide">
+  <button class="x" data-back>&#x2715;</button>
+  <h2>Tank Book</h2>
+  <div class="note">Every enemy you meet goes in the book.</div>
+  <div class="book" id="bookList"></div>
+</div></div>
+
+<!-- SETTINGS -->
+<div class="scr" id="sSet"><div class="card">
+  <button class="x" data-back>&#x2715;</button>
+  <h2>Settings</h2>
+  <label class="chk"><input type="checkbox" id="oSnd"> Sound effects</label>
+  <label class="chk"><input type="checkbox" id="oMus"> Music</label>
+  <label class="chk"><input type="checkbox" id="oGuide"> Aim line with bounce preview</label>
+  <label class="chk"><input type="checkbox" id="oShake"> Screen shake</label>
+  <label class="chk"><input type="checkbox" id="oVib"> Vibrate on hits (Android)</label>
+  <div class="note">Tip: on iPhone, tap Share &gt; Add to Home Screen for full-screen play.</div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
